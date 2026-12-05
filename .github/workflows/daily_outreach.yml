@@ -1,0 +1,40 @@
+name: Sphere Daily Client Outreach
+
+on:
+  schedule:
+    - cron: '0 5,13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  outreach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run Outreach Bot
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          DAILY_LIMIT: "2"
+        run: python sphere_outreach.py
+
+      - name: Save Sent Leads Log
+        run: |
+          git config user.name "Sphere Bot"
+          git config user.email "bot@syahi.online"
+          git add sent_leads.csv
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily outreach log"
+          git push
