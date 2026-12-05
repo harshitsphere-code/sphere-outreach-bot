@@ -93,7 +93,6 @@ def get_recent_video_titles(uploads_playlist_id):
     resp = requests.get(url, params=params, timeout=15).json()
     return [item["snippet"]["title"] for item in resp.get("items", [])]
 
-
 def generate_personalized_email(channel_name, description, recent_videos):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
 
@@ -118,8 +117,11 @@ Return strictly valid JSON with keys: "subject" and "body".
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}
     }
-    resp = requests.post(url, json=payload, timeout=30).json()
-    raw_text = resp["candidates"][0]["content"]["parts"][0]["text"]
+    r = requests.post(url, json=payload, timeout=30)
+    data = r.json()
+    if "candidates" not in data:
+        raise RuntimeError(f"Gemini API error ({r.status_code}): {data.get('error', data)}")
+    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(raw_text)
 
 
