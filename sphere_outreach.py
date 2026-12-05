@@ -94,8 +94,7 @@ def get_recent_video_titles(uploads_playlist_id):
     return [item["snippet"]["title"] for item in resp.get("items", [])]
 
 def generate_personalized_email(channel_name, description, recent_videos):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-
+  url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
     prompt = f"""
 You are writing a short, natural, non-spammy cold email to an Indian YouTube creator/business.
 
