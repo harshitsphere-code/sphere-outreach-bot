@@ -2,7 +2,7 @@ name: Sphere Daily Client Outreach
 
 on:
   schedule:
-    - cron: '0 5,13 * * *'
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          DAILY_LIMIT: "2"
+          DAILY_LIMIT: "40"
         run: python sphere_outreach.py
 
       - name: Save Sent Leads Log
