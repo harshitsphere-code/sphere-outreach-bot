@@ -15,7 +15,7 @@ GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 GMAIL_USER = os.environ["GMAIL_USER"]
 GMAIL_APP_PASSWORD = os.environ["GMAIL_APP_PASSWORD"]
 
-DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "2"))
+DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "40"))
 SPHERE_LINK = "https://syahi.online"
 LOG_FILE = "sent_leads.csv"
 
@@ -27,7 +27,15 @@ SEARCH_QUERIES = [
     "fitness transformation hindi",
     "real estate marketing india",
     "documentary storytelling hindi",
-    "stock market analysis hindi"
+    "stock market analysis hindi",
+    "video editing tips hindi",
+    "content creator growth india",
+    "podcast clips india",
+    "motivation speaker hindi",
+    "digital marketing agency india",
+    "edtech founder india",
+    "automobile review hindi",
+    "food vlog india"
 ]
 
 EMAIL_REGEX = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
@@ -38,7 +46,7 @@ def load_sent_emails():
     if not os.path.exists(LOG_FILE):
         return set()
     with open(LOG_FILE, "r", encoding="utf-8") as f:
-        return {row[0].strip().lower() for row in csv.reader(f) if row}
+        return {row[0].strip().lower() for row in csv.reader(f) if row and len(row) >= 1}
 
 
 def save_sent_email(email, channel_name, subject):
@@ -55,7 +63,7 @@ def extract_valid_email(text):
     return None
 
 
-def find_channels(query, max_results=25):
+def find_channels(query, max_results=50):
     url = "https://www.googleapis.com/youtube/v3/search"
     params = {
         "part": "snippet",
@@ -156,7 +164,7 @@ def run_daily_outreach():
 
             stats = ch.get("statistics", {})
             subs = int(stats.get("subscriberCount", 0))
-            if not (3000 <= subs <= 200000):
+            if not (1000 <= subs <= 500000):
                 continue
 
             snippet = ch.get("snippet", {})
@@ -177,7 +185,7 @@ def run_daily_outreach():
                 print(f"[{sent_today}/{DAILY_LIMIT}] Sent to {channel_name} ({email})")
 
                 if sent_today < DAILY_LIMIT:
-                    time.sleep(random.randint(60, 150))
+                    time.sleep(random.randint(30, 75))
 
             except Exception as e:
                 print(f"Skipped {channel_name}: {e}")
