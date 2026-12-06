@@ -195,7 +195,11 @@ def run_daily_outreach():
         except Exception as e:
             print(f"Query '{query}' failed: {e}")
             continue
-
+except Exception as e:
+    print(f"Skipped {channel_name}: {e}")
+    if "5.4.5" in str(e) or "Daily user sending limit exceeded" in str(e):
+        print("Gmail daily limit reached. Stopping run early.")
+        return
         for ch in channels:
             if sent_today >= DAILY_LIMIT:
                 break
