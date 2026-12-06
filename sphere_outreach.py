@@ -17,7 +17,7 @@ GMAIL_USER = os.environ["GMAIL_USER"]
 GMAIL_APP_PASSWORD = os.environ["GMAIL_APP_PASSWORD"]
 WHATSAPP_NUMBER = re.sub(r"\D", "", os.environ["WHATSAPP_NUMBER"])  # e.g. 919876543210
 
-DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "25"))
+DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "15"))
 MAX_QUERIES_PER_RUN = int(os.getenv("MAX_QUERIES_PER_RUN", "6"))
 SPHERE_LINK = "https://syahi.online"
 LOG_FILE = "sent_leads.csv"
@@ -159,7 +159,6 @@ Return strictly valid JSON with keys: "subject" and "body".
     raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text)
     draft = json.loads(raw_text)
 
-    # Safeguard: ensure WhatsApp link is never dropped by the model
     if wa_link not in draft.get("body", ""):
         draft["body"] = (
             draft["body"].rstrip()
@@ -195,11 +194,7 @@ def run_daily_outreach():
         except Exception as e:
             print(f"Query '{query}' failed: {e}")
             continue
-except Exception as e:
-    print(f"Skipped {channel_name}: {e}")
-    if "5.4.5" in str(e) or "Daily user sending limit exceeded" in str(e):
-        print("Gmail daily limit reached. Stopping run early.")
-        return
+
         for ch in channels:
             if sent_today >= DAILY_LIMIT:
                 break
@@ -234,6 +229,9 @@ except Exception as e:
 
             except Exception as e:
                 print(f"Skipped {channel_name}: {e}")
+                if "5.4.5" in str(e) or "Daily user sending limit exceeded" in str(e):
+                    print("Gmail daily limit reached. Stopping run early.")
+                    return
 
     print(f"Run complete. Total emails sent today: {sent_today}")
 
