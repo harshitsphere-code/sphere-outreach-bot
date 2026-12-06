@@ -2,7 +2,7 @@ name: Sphere Daily Client Outreach
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '0 5,13 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,13 +28,18 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          DAILY_LIMIT: "40"
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
+          DAILY_LIMIT: "15"
         run: python sphere_outreach.py
 
       - name: Save Sent Leads Log
         run: |
           git config user.name "Sphere Bot"
           git config user.email "bot@syahi.online"
-          git add sent_leads.csv
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily outreach log"
-          git push
+          if [ -f sent_leads.csv ]; then
+            git add sent_leads.csv
+            git diff --quiet && git diff --staged --quiet || git commit -m "Update daily outreach log"
+            git push
+          else
+            echo "No sent_leads.csv created in this run; skipping commit."
+          fi
